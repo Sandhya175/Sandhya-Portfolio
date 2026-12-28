@@ -217,7 +217,7 @@ export function MobileStory({
                         onClick={() => toggleExperience(exp.index)}
                         className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-[#E9E5F5]/14 bg-[#050816]/45 px-3.5 py-2 font-display text-[10.5px] tracking-[0.18em] text-[#E9E5F5] transition-colors duration-300 hover:border-[#8B5CF6]/60 hover:text-[#8B5CF6] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#8B5CF6]"
                       >
-                        {isOpen ? 'HIDE RESPONSIBILITIES' : 'VIEW RESPONSIBILITIES'}
+                        {isOpen ? 'Hide Responsibilities' : 'View Responsibilities'}
                         <ChevronDown
                           aria-hidden="true"
                           className={`h-3.5 w-3.5 text-[#8B5CF6] transition-transform duration-300 ${

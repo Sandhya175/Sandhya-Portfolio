@@ -21,6 +21,23 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+type FormField = 'name' | 'email' | 'message';
+type FieldErrors = Partial<Record<FormField, string>>;
+type TouchedFields = Partial<Record<FormField, boolean>>;
+
+function getFieldError(field: FormField, value: string): string | undefined {
+  const trimmed = value.trim();
+  if (field === 'name') {
+    return trimmed ? undefined : 'Please enter your full name.';
+  }
+  if (field === 'email') {
+    if (!trimmed) return 'Please enter your email address.';
+    return EMAIL_PATTERN.test(trimmed) ? undefined : 'Please enter a valid email address.';
+  }
+  if (!trimmed) return 'Please enter a message.';
+  return trimmed.length >= 6 ? undefined : 'Message must contain at least 6 meaningful characters.';
+}
+
 export function ContactSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
@@ -30,11 +47,8 @@ export function ContactSection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<{
-    name?: string;
-    email?: string;
-    message?: string;
-  }>({});
+  const [touched, setTouched] = useState<TouchedFields>({});
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [feedback, setFeedback] = useState('');
 
@@ -73,23 +87,30 @@ export function ContactSection() {
     }
   };
 
-  const validate = () => {
-    const errors: { name?: string; email?: string; message?: string } = {};
-    if (!name.trim()) {
-      errors.name = 'Please enter your full name.';
+  const handleBlur = (field: FormField, value: string) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    setFieldErrors((prev) => ({ ...prev, [field]: getFieldError(field, value) }));
+  };
+
+  const handleChange = (field: FormField, value: string) => {
+    if (field === 'name') setName(value);
+    else if (field === 'email') setEmail(value);
+    else setMessage(value);
+
+    if (touched[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: getFieldError(field, value) }));
     }
-    if (!email.trim()) {
-      errors.email = 'Please enter your email address.';
-    } else if (!EMAIL_PATTERN.test(email.trim())) {
-      errors.email = 'Please enter a valid email address.';
-    }
-    if (!message.trim()) {
-      errors.message = 'Please enter a message.';
-    } else if (message.trim().length < 6) {
-      errors.message = 'Message must be at least 6 characters long.';
-    }
+  };
+
+  const validateAll = (): boolean => {
+    const errors: FieldErrors = {
+      name: getFieldError('name', name),
+      email: getFieldError('email', email),
+      message: getFieldError('message', message),
+    };
+    setTouched({ name: true, email: true, message: true });
     setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+    return !errors.name && !errors.email && !errors.message;
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -99,16 +120,21 @@ export function ContactSection() {
     setStatus('idle');
     setFeedback('');
 
-    if (!validate()) return;
+    if (!validateAll()) return;
 
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+    const serviceId = (import.meta.env.VITE_EMAILJS_SERVICE_ID ?? '').trim();
+    const templateId = (import.meta.env.VITE_EMAILJS_TEMPLATE_ID ?? '').trim();
+    const publicKey = (import.meta.env.VITE_EMAILJS_PUBLIC_KEY ?? '').trim();
 
     if (!serviceId || !templateId || !publicKey) {
+      console.error('EmailJS configuration missing:', {
+        hasServiceId: Boolean(serviceId),
+        hasTemplateId: Boolean(templateId),
+        hasPublicKey: Boolean(publicKey),
+      });
       setStatus('error');
       setFeedback(
-        'Email service configuration is missing. Please reach out directly via email below.'
+        'Email service is not configured for this environment. Please set VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID, and VITE_EMAILJS_PUBLIC_KEY and redeploy, or reach out directly via email below.'
       );
       return;
     }
@@ -117,32 +143,47 @@ export function ContactSection() {
     setStatus('sending');
 
     try {
-      await emailjs.send(
+      const response = await emailjs.send(
         serviceId,
         templateId,
         {
           from_name: name.trim(),
           from_email: email.trim(),
+          reply_to: email.trim(),
           message: message.trim(),
         },
         { publicKey }
       );
 
-      setStatus('success');
-      setFeedback('Your message has been sent successfully. Thank you for reaching out!');
-      setName('');
-      setEmail('');
-      setMessage('');
-      setFieldErrors({});
+      if (response.status >= 200 && response.status < 300) {
+        setStatus('success');
+        setFeedback('Your message has been sent successfully. Thank you for reaching out!');
+        setName('');
+        setEmail('');
+        setMessage('');
+        setTouched({});
+        setFieldErrors({});
+      } else {
+        throw new Error(`Unexpected EmailJS status: ${response.status} ${response.text}`);
+      }
     } catch (err) {
-      setStatus('error');
-      const errText =
-        err && typeof err === 'object' && 'text' in err && typeof err.text === 'string'
-          ? err.text
+      const errObj =
+        err && typeof err === 'object'
+          ? (err as { status?: number; text?: string; message?: string })
           : null;
+
+      console.error('EmailJS send failed:', {
+        status: errObj?.status,
+        text: errObj?.text ?? errObj?.message,
+      });
+
+      setStatus('error');
+      const detail = errObj?.text || errObj?.message;
+      const code = errObj?.status ? `HTTP ${errObj.status}` : '';
+      const info = [code, detail].filter(Boolean).join(' — ');
       setFeedback(
-        errText
-          ? `Unable to send your message right now (${errText}). Please try again or email me directly.`
+        info
+          ? `Unable to send your message right now (${info}). Please try again or email me directly.`
           : 'Unable to send your message right now. Please try again or email me directly.'
       );
     } finally {
@@ -183,7 +224,7 @@ export function ContactSection() {
         <div className="mt-14 grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
           {/* Functional EmailJS Contact Form */}
           <div className="lg:col-span-7">
-            <form onSubmit={handleSubmit} noValidate className="space-y-7">
+            <form onSubmit={handleSubmit} noValidate autoComplete="off" className="space-y-7">
               <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
                 <div>
                   <label
@@ -196,20 +237,16 @@ export function ContactSection() {
                     id="contact-name"
                     name="from_name"
                     type="text"
-                    autoComplete="name"
+                    autoComplete="off"
                     required
                     disabled={status === 'sending'}
                     value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      if (fieldErrors.name) {
-                        setFieldErrors((prev) => ({ ...prev, name: undefined }));
-                      }
-                    }}
-                    placeholder="Your name"
+                    onChange={(e) => handleChange('name', e.target.value)}
+                    onBlur={(e) => handleBlur('name', e.target.value)}
+                    placeholder="Enter your name"
                     className="w-full border-b border-[#E9E5F5]/20 bg-transparent py-3 font-body text-[15px] text-[#E9E5F5] placeholder-[#6E6884] outline-none transition-colors focus:border-[#8B5CF6] disabled:opacity-50"
                   />
-                  {fieldErrors.name && (
+                  {touched.name && fieldErrors.name && (
                     <p role="alert" className="mt-2 font-body text-xs text-rose-400">
                       {fieldErrors.name}
                     </p>
@@ -227,20 +264,16 @@ export function ContactSection() {
                     id="contact-email"
                     name="from_email"
                     type="email"
-                    autoComplete="email"
+                    autoComplete="off"
                     required
                     disabled={status === 'sending'}
                     value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (fieldErrors.email) {
-                        setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                      }
-                    }}
-                    placeholder="you@example.com"
+                    onChange={(e) => handleChange('email', e.target.value)}
+                    onBlur={(e) => handleBlur('email', e.target.value)}
+                    placeholder="Enter your email address"
                     className="w-full border-b border-[#E9E5F5]/20 bg-transparent py-3 font-body text-[15px] text-[#E9E5F5] placeholder-[#6E6884] outline-none transition-colors focus:border-[#8B5CF6] disabled:opacity-50"
                   />
-                  {fieldErrors.email && (
+                  {touched.email && fieldErrors.email && (
                     <p role="alert" className="mt-2 font-body text-xs text-rose-400">
                       {fieldErrors.email}
                     </p>
@@ -259,19 +292,16 @@ export function ContactSection() {
                   id="contact-message"
                   name="message"
                   rows={4}
+                  autoComplete="off"
                   required
                   disabled={status === 'sending'}
                   value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    if (fieldErrors.message) {
-                      setFieldErrors((prev) => ({ ...prev, message: undefined }));
-                    }
-                  }}
-                  placeholder="Tell me about your idea, role, or project..."
+                  onChange={(e) => handleChange('message', e.target.value)}
+                  onBlur={(e) => handleBlur('message', e.target.value)}
+                  placeholder="Write your message..."
                   className="w-full resize-y border-b border-[#E9E5F5]/20 bg-transparent py-3 font-body text-[15px] text-[#E9E5F5] placeholder-[#6E6884] outline-none transition-colors focus:border-[#8B5CF6] disabled:opacity-50"
                 />
-                {fieldErrors.message && (
+                {touched.message && fieldErrors.message && (
                   <p role="alert" className="mt-2 font-body text-xs text-rose-400">
                     {fieldErrors.message}
                   </p>
@@ -282,7 +312,7 @@ export function ContactSection() {
                 <button
                   type="submit"
                   disabled={status === 'sending'}
-                  className="group inline-flex cursor-pointer items-center gap-3 border border-[#8B5CF6] bg-[#8B5CF6]/16 px-7 py-4 font-display text-[11.5px] font-medium tracking-[0.22em] text-[#E9E5F5] transition-all duration-300 hover:bg-[#8B5CF6] hover:text-[#050816] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="group inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-3 border border-[#8B5CF6] bg-[#8B5CF6]/16 px-7 py-4 font-display text-[11.5px] font-medium tracking-[0.22em] text-[#E9E5F5] transition-all duration-300 hover:bg-[#8B5CF6] hover:text-[#050816] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   {status === 'sending' ? (
                     <>

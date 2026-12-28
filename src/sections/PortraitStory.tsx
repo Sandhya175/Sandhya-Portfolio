@@ -20,7 +20,14 @@ interface PortraitStoryProps {
 }
 
 export function PortraitStory({ ready, onExploreWork }: PortraitStoryProps) {
-  const [expandedExp, setExpandedExp] = useState<string | null>(null);
+  const [expandedExps, setExpandedExps] = useState<Record<string, boolean>>({});
+
+  const toggleExperience = (index: string) => {
+    setExpandedExps((prev) => ({
+      ...prev,
+      [index]: !prev[index],
+    }));
+  };
 
   const containerRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -432,8 +439,9 @@ export function PortraitStory({ ready, onExploreWork }: PortraitStoryProps) {
 
               <div className="space-y-3.5 xl:space-y-4">
                 {EXPERIENCES.map((exp) => {
-                  const isOpen = expandedExp === exp.index;
+                  const isOpen = Boolean(expandedExps[exp.index]);
                   const hasResp = Boolean(exp.responsibilities?.length);
+                  const panelId = `desktop-exp-resp-${exp.index}`;
 
                   return (
                     <article key={exp.index} data-exp-item className="relative">
@@ -458,12 +466,13 @@ export function PortraitStory({ ready, onExploreWork }: PortraitStoryProps) {
                           <button
                             type="button"
                             aria-expanded={isOpen}
-                            aria-controls={`desktop-exp-resp-${exp.index}`}
-                            onClick={() => setExpandedExp(isOpen ? null : exp.index)}
-                            className="inline-flex cursor-pointer items-center gap-1 font-display text-[9.5px] tracking-[0.18em] text-[#8B5CF6] transition-colors hover:text-[#E9E5F5]"
+                            aria-controls={panelId}
+                            onClick={() => toggleExperience(exp.index)}
+                            className="inline-flex cursor-pointer items-center gap-1 font-display text-[9.5px] tracking-[0.18em] text-[#8B5CF6] transition-colors hover:text-[#E9E5F5] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#8B5CF6]"
                           >
-                            {isOpen ? 'HIDE RESPONSIBILITIES' : 'VIEW RESPONSIBILITIES'}
+                            {isOpen ? 'Hide Responsibilities' : 'View Responsibilities'}
                             <ChevronDown
+                              aria-hidden="true"
                               className={`h-3 w-3 transition-transform duration-300 ${
                                 isOpen ? 'rotate-180' : ''
                               }`}
@@ -475,24 +484,29 @@ export function PortraitStory({ ready, onExploreWork }: PortraitStoryProps) {
                         {exp.description}
                       </p>
 
-                      {hasResp && isOpen && (
-                        <ul
-                          id={`desktop-exp-resp-${exp.index}`}
-                          className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 border-t border-[#E9E5F5]/10 pt-2 sm:grid-cols-2"
+                      {hasResp && (
+                        <div
+                          id={panelId}
+                          data-open={isOpen ? 'true' : 'false'}
+                          className="accordion-panel"
                         >
-                          {exp.responsibilities!.map((item) => (
-                            <li
-                              key={item}
-                              className="flex items-start gap-2 font-body text-[11.5px] leading-snug text-[#C8C1DC]"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="mt-1.5 h-[1px] w-2 shrink-0 bg-[#8B5CF6]"
-                              />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
+                          <div className="accordion-inner">
+                            <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 border-t border-[#E9E5F5]/10 pt-2 sm:grid-cols-2">
+                              {exp.responsibilities!.map((item) => (
+                                <li
+                                  key={item}
+                                  className="flex items-start gap-2 font-body text-[11.5px] leading-snug text-[#C8C1DC]"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-1.5 h-[1px] w-2 shrink-0 bg-[#8B5CF6]"
+                                  />
+                                  {item}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
                       )}
                     </article>
                   );

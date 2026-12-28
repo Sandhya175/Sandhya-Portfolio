@@ -263,98 +263,117 @@ export const RESEARCH_PUBLICATION: PublicationRecord = {
 export const ACHIEVEMENTS: AchievementItem[] = [
   {
     index: '01',
-    title: '20th Aavishkar Research Convention – Zonal Round Winner',
+    title: '20th Aavishkar Research Convention — Zonal Round Winner',
     category: 'RESEARCH',
   },
   {
     index: '02',
-    title: 'Selected for the Final Round of the University of Mumbai Aavishkar Convention',
-    category: 'UNIVERSITY',
+    title: 'Java Programming — Semi-Finalist',
+    category: 'CODING',
   },
   {
     index: '03',
-    title: 'Published research paper in IJAIR (2026)',
+    title:
+      'Published Research Paper — IJAIR (2026), “Real Time Sign Language Translation and Audio Translation on Video Calls”',
     category: 'PUBLICATION',
   },
   {
     index: '04',
     title:
-      "Guinness World Records official attempt participation organised by L'Oréal Paris India (March 2025)",
-    category: 'RECOGNITION',
+      'Coding Execution Championship 2025 — C, Python, Java Programming Grand Finalist',
+    category: 'CODING',
   },
   {
     index: '05',
-    title: 'Coding Execution Championship 2025 – C Programming Grand Finalist',
-    category: 'CODING',
-  },
-  {
-    index: '06',
-    title: 'Java Programming Semi-Finalist',
-    category: 'CODING',
-  },
-  {
-    index: '07',
     title: 'DLLE Extension Work Academic Scholar – 120+ hours (2024–2025)',
     category: 'COMMUNITY',
   },
   {
+    index: '06',
+    title: 'Selected for the Final Round of the University of Mumbai Aavishkar Convention',
+    category: 'UNIVERSITY',
+  },
+  {
+    index: '07',
+    title: 'Coding Execution Championship 2025 — C Programming Semi-Finalist & Merit Achiever',
+    category: 'CODING',
+  },
+  {
     index: '08',
+    title: 'Coding Execution Championship 2025 — Java First Stage Qualifier',
+    category: 'CODING',
+  },
+  {
+    index: '09',
+    title: 'MVLU Hackathon 2025 participation',
+    category: 'HACKATHON',
+  },
+  {
+    index: '10',
+    title:
+      "Guinness World Records official attempt participation organised by L'Oréal Paris India (March 2025)",
+    category: 'RECOGNITION',
+  },
+  {
+    index: '11',
     title: 'College Green Campus Audit project contribution',
     category: 'CAMPUS',
   },
   {
-    index: '09',
+    index: '12',
     title: 'IPR National Seminar hosting and anchoring (2025)',
     category: 'SEMINAR',
   },
   {
-    index: '10',
+    index: '13',
     title: 'VIBES Festival Singing Lead Coordinator appreciation',
     category: 'LEADERSHIP',
-  },
-  {
-    index: '11',
-    title: 'MVLU Hackathon 2025 participation',
-    category: 'HACKATHON',
   },
 ];
 
 /**
  * Verified Certifications Registry
- * Text-only editorial archive until actual certificate files are added under /public/images/certificates/.
+ * Prioritized with technical/AI/LinkedIn/programming credentials first.
+ * Text-only editorial archive until actual certificate files are placed under /public/images/certificates/.
  * Do not add placeholder thumbnails or invented credential IDs.
  */
 export const CERTIFICATIONS: CertificateRecord[] = [
-  { title: '20th Aavishkar Research Zonal Round Merit Certificate' },
-  { title: '20th Aavishkar Research Convention Participation' },
-  { title: 'Sign Language Project State Round Selection Letter' },
-  { title: 'Aavishkar Final Round Recognition' },
-  { title: 'Aavishkar Zonal Round Winner Announcement' },
-  { title: 'Guinness World Records Participation' },
-  { title: 'Mastering Prompt Engineering' },
-  { title: 'Knowledge Sharing Seminar Speaker Certificate' },
-  { title: 'What Is Business Analysis? – LinkedIn' },
-  { title: 'CMCA Workshop Volunteer Certificate' },
-  { title: 'Adani Power Industrial Visit & Technological Training' },
+  // Top 12 (Desktop initial view; Mobile shows first 9)
+  { title: 'Mastering Prompt Engineering — Sheth L.U.J. and Sir M.V. College' },
+  { title: 'SQL Practice: Intermediate Queries — LinkedIn' },
+  { title: 'Career Essentials in Generative AI — Microsoft & LinkedIn' },
+  { title: 'Introduction to Artificial Intelligence — LinkedIn' },
+  { title: 'Ethics in the Age of Generative AI — LinkedIn' },
+  { title: 'Microsoft 365 Copilot First Look — LinkedIn' },
+  { title: 'Streamlining Your Work with Microsoft Bing Chat — LinkedIn' },
+  { title: 'Generative AI: The Evolution of Thoughtful Online Search — LinkedIn' },
+  { title: 'What Is Generative AI? — LinkedIn' },
+  { title: 'What Is Business Analysis? — LinkedIn' },
   { title: 'TCS iON Career Edge – Young Professional' },
-  { title: 'TCS Presentation Skills' },
-  { title: 'TCS Communication Skills' },
-  { title: 'SQL Practice: Intermediate Queries – LinkedIn' },
-  { title: 'Project Management Foundation – PMI' },
-  { title: 'Career Essentials in Generative AI – Microsoft & LinkedIn' },
-  { title: 'Introduction to Artificial Intelligence – LinkedIn' },
-  { title: 'Microsoft 365 Copilot First Look – LinkedIn' },
-  { title: 'DLLE Extension Work Academic Scholar Certificate' },
-  { title: 'Technical Web Developer Internship – Talent Corner' },
-  { title: 'VIBES Festival Singing Lead Coordinator Appreciation' },
-  { title: 'Singing Competition Coordinator Excellence' },
+  { title: '20th Aavishkar Research Zonal Round Merit Certificate' },
+  // Expanded credentials
+  { title: 'Aavishkar Final Round Recognition' },
+  { title: 'Sign Language Project State Round Selection Letter' },
   { title: 'Coding Execution Championship – C Grand Finalist' },
   { title: 'Coding Execution Championship – C Semi-Finalist' },
   { title: 'Coding Execution Championship – C Merit Achiever' },
-  { title: 'Coding Execution Championship – Java First Stage Qualifier' },
   { title: 'Coding Execution Championship – Java Semi-Finalist' },
-  { title: 'College Green Campus Audit Certificate' },
+  { title: 'Coding Execution Championship – Java First Stage Qualifier' },
+  { title: 'Technical Web Developer Internship – Talent Corner' },
   { title: 'IJAIR Research Article Publication Credential' },
-  { title: 'National Seminar on Intellectual Property Rights' },
   { title: 'MVLU Hackathon 2025 Participation Certificate' },
+  { title: 'Project Management Foundation – PMI' },
+  { title: 'TCS Presentation Skills' },
+  { title: 'TCS Communication Skills' },
+  { title: 'Aavishkar Zonal Round Winner Announcement' },
+  { title: '20th Aavishkar Research Convention Participation' },
+  { title: 'DLLE Extension Work Academic Scholar Certificate' },
+  { title: 'Knowledge Sharing Seminar Speaker Certificate' },
+  { title: 'Adani Power Industrial Visit & Technological Training' },
+  { title: 'College Green Campus Audit Certificate' },
+  { title: 'National Seminar on Intellectual Property Rights' },
+  { title: 'CMCA Workshop Volunteer Certificate' },
+  { title: 'Guinness World Records Participation' },
+  { title: 'VIBES Festival Singing Lead Coordinator Appreciation' },
+  { title: 'Singing Competition Coordinator Excellence' },
 ];

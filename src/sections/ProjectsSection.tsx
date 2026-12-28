@@ -46,7 +46,7 @@ function ProjectLinks({ project }: { project: ProjectRecord }) {
 
 export function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [showAllMobile, setShowAllMobile] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   useGSAP(
     () => {
@@ -72,30 +72,15 @@ export function ProjectsSection() {
         );
       });
 
-      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-        const secondaryRows = gsap.utils.toArray<HTMLElement>('[data-secondary-project]');
-        gsap.fromTo(
-          secondaryRows,
-          { y: 20, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.65,
-            stagger: 0.05,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: '[data-secondary-list]',
-              start: 'top 84%',
-              once: true,
-            },
-          }
-        );
-      });
-
       return () => mm.revert();
     },
     { scope: sectionRef }
   );
+
+  const handleToggle = () => {
+    setShowAll((prev) => !prev);
+    window.setTimeout(() => ScrollTrigger.refresh(), 440);
+  };
 
   return (
     <section
@@ -124,21 +109,33 @@ export function ProjectsSection() {
           </p>
         </div>
 
-        {/* Prioritized 5 Featured Projects — Editorial Typographic List */}
+        {/* 6 Featured Projects — Balanced across Frontend/React, Python/Data & Java */}
         <div data-featured-list className="border-t border-[#E9E5F5]/10">
           {FEATURED_PROJECTS.map((project) => (
             <article
               key={project.id}
               data-featured-project
-              className="group flex flex-col justify-between gap-5 border-b border-[#E9E5F5]/12 py-9 transition-colors duration-300 hover:bg-[#E9E5F5]/[0.016] sm:py-11 md:flex-row md:items-center md:gap-8"
+              className="group flex flex-col justify-between gap-5 border-b border-[#E9E5F5]/12 py-8 transition-colors duration-300 hover:bg-[#E9E5F5]/[0.016] sm:py-10 md:flex-row md:items-center md:gap-8"
             >
-              <div className="flex items-baseline gap-4 sm:gap-10">
-                <span className="font-serif-accent text-2xl italic text-[#8B5CF6] transition-transform duration-500 group-hover:translate-x-1 sm:text-3xl">
+              <div className="flex min-w-0 items-baseline gap-4 sm:gap-10">
+                <span className="shrink-0 font-serif-accent text-2xl italic text-[#8B5CF6] transition-transform duration-500 group-hover:translate-x-1 sm:text-3xl">
                   {project.index}
                 </span>
-                <h3 className="break-words font-display text-[clamp(1.5rem,3.8vw,3.4rem)] font-medium leading-[1.06] tracking-[-0.03em] text-[#E9E5F5] transition-transform duration-500 group-hover:translate-x-2">
-                  {project.name}
-                </h3>
+                <div className="min-w-0">
+                  {project.category && (
+                    <span className="mb-1.5 block font-display text-[10px] tracking-[0.22em] text-[#8B5CF6] uppercase">
+                      {project.category}
+                    </span>
+                  )}
+                  <h3 className="break-words font-display text-[clamp(1.4rem,3.3vw,3rem)] font-medium leading-[1.08] tracking-[-0.03em] text-[#E9E5F5] transition-transform duration-500 group-hover:translate-x-2">
+                    {project.name}
+                  </h3>
+                  {project.stack && (
+                    <p className="mt-2 font-display text-[10.5px] tracking-[0.14em] text-[#A39BB9]">
+                      {project.stack}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="pl-10 sm:pl-12 md:pl-0">
@@ -148,55 +145,36 @@ export function ProjectsSection() {
           ))}
         </div>
 
-        {/* Secondary Archive — Always visible on md+, expandable on mobile */}
-        <div className="mt-10 md:mt-20 lg:mt-24">
-          {/* Mobile toggle button directly beneath the 5th project */}
-          <div className="md:hidden">
-            <button
-              type="button"
-              aria-expanded={showAllMobile}
-              aria-controls="mobile-more-projects"
-              onClick={() => {
-                setShowAllMobile((prev) => !prev);
-                window.setTimeout(() => ScrollTrigger.refresh(), 440);
-              }}
-              className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2.5 border border-[#8B5CF6]/45 bg-[#8B5CF6]/10 px-5 py-3 font-display text-[11px] font-medium tracking-[0.2em] text-[#E9E5F5] transition-colors duration-300 hover:border-[#8B5CF6] hover:bg-[#8B5CF6]/20 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#8B5CF6]"
-            >
-              {showAllMobile ? 'Show Less' : 'Explore More Projects'}
-              <ChevronDown
-                aria-hidden="true"
-                className={`h-4 w-4 text-[#8B5CF6] transition-transform duration-300 ${
-                  showAllMobile ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-
+        {/* Remaining Projects — Collapsed by default on both desktop and mobile */}
+        {SECONDARY_PROJECTS.length > 0 && (
+          <div className="mt-10">
             <div
-              id="mobile-more-projects"
-              data-open={showAllMobile ? 'true' : 'false'}
+              id="more-projects-panel"
+              data-open={showAll ? 'true' : 'false'}
               className="accordion-panel"
             >
               <div className="accordion-inner">
-                <div className="mt-8 mb-4 flex items-center gap-3">
+                <div className="mt-6 mb-6 flex items-center gap-3">
                   <span className="h-[1px] w-6 bg-[#6366F1]" />
                   <span className="eyebrow-label text-[#A39BB9]">MORE PROJECTS</span>
                 </div>
+
                 <div className="border-t border-[#E9E5F5]/10">
                   {SECONDARY_PROJECTS.map((project) => (
                     <article
-                      key={`mobile-${project.id}`}
-                      className="flex flex-col justify-between gap-3 border-b border-[#E9E5F5]/10 py-5"
+                      key={project.id}
+                      className="group flex flex-col justify-between gap-3 border-b border-[#E9E5F5]/10 py-5 transition-colors duration-300 hover:bg-[#E9E5F5]/[0.015] sm:flex-row sm:items-center sm:gap-6"
                     >
-                      <div className="flex items-baseline gap-4">
-                        <span className="font-serif-accent text-lg italic text-[#6366F1]">
+                      <div className="flex min-w-0 items-baseline gap-4 sm:gap-5">
+                        <span className="shrink-0 font-serif-accent text-lg italic text-[#6366F1]">
                           {project.index}
                         </span>
-                        <h3 className="font-display text-lg font-medium tracking-[-0.015em] text-[#E9E5F5]">
+                        <h3 className="break-words font-display text-lg font-medium tracking-[-0.015em] text-[#E9E5F5] transition-transform duration-300 group-hover:translate-x-1.5 sm:text-xl">
                           {project.name}
                         </h3>
                       </div>
 
-                      <div className="pl-9">
+                      <div className="pl-9 sm:pl-0">
                         <ProjectLinks project={project} />
                       </div>
                     </article>
@@ -204,39 +182,26 @@ export function ProjectsSection() {
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Desktop & Tablet Secondary List — unchanged */}
-          <div className="hidden md:block">
-            <div className="mb-8 flex items-center gap-3">
-              <span className="h-[1px] w-6 bg-[#6366F1]" />
-              <span className="eyebrow-label text-[#A39BB9]">MORE PROJECTS</span>
-            </div>
-
-            <div data-secondary-list className="border-t border-[#E9E5F5]/10">
-              {SECONDARY_PROJECTS.map((project) => (
-                <article
-                  key={project.id}
-                  data-secondary-project
-                  className="group flex flex-col justify-between gap-3 border-b border-[#E9E5F5]/10 py-5 transition-colors duration-300 hover:bg-[#E9E5F5]/[0.015] sm:flex-row sm:items-center sm:gap-6"
-                >
-                  <div className="flex items-baseline gap-5">
-                    <span className="font-serif-accent text-lg italic text-[#6366F1]">
-                      {project.index}
-                    </span>
-                    <h3 className="font-display text-lg font-medium tracking-[-0.015em] text-[#E9E5F5] transition-transform duration-300 group-hover:translate-x-1.5 sm:text-xl">
-                      {project.name}
-                    </h3>
-                  </div>
-
-                  <div className="pl-10 sm:pl-0">
-                    <ProjectLinks project={project} />
-                  </div>
-                </article>
-              ))}
+            <div className="mt-8 flex justify-start">
+              <button
+                type="button"
+                aria-expanded={showAll}
+                aria-controls="more-projects-panel"
+                onClick={handleToggle}
+                className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2.5 border border-[#8B5CF6]/45 bg-[#8B5CF6]/10 px-6 py-3 font-display text-[11px] font-medium tracking-[0.2em] text-[#E9E5F5] transition-colors duration-300 hover:border-[#8B5CF6] hover:bg-[#8B5CF6]/20 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#8B5CF6] sm:w-auto"
+              >
+                {showAll ? 'Show Less' : 'Explore More Projects'}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 text-[#8B5CF6] transition-transform duration-300 ${
+                    showAll ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

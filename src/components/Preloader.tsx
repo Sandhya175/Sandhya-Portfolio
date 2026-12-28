@@ -60,7 +60,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#050816]"
     >
       <div ref={labelRef} className="flex flex-col items-center gap-5 px-6 text-center">
-        <span className="eyebrow-label text-[#A39BB9]">PORTFOLIO EDITION · 2026</span>
+        <span className="eyebrow-label text-[#A39BB9]">PORTFOLIO</span>
         <p className="font-display text-2xl tracking-[0.26em] text-[#E9E5F5] sm:text-3xl">
           {PORTFOLIO.name.toUpperCase()}
         </p>
