@@ -37,6 +37,7 @@ export const FEATURED_PROJECTS: ProjectRecord[] = [
     name: 'SpendWise Analytics — Personal Finance & Expense Intelligence System',
     category: 'Python / Data Analytics',
     stack: 'Python · Pandas · NumPy · SQLite · Streamlit · Plotly · Excel · Power BI CSV',
+    githubUrl: 'https://github.com/Sandhya175/Spendwise-analytics',
     // Local project has no Git remote or deployed URL configured yet.
   },
   {
